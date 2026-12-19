@@ -10,7 +10,10 @@ try:
 except ImportError:
     from io import StringIO
 
+import bottle
 import pytest
+from io import BytesIO
+from wsgiref.util import setup_testing_defaults
 
 sys.path = ['src/bottle_rest'] + sys.path
 import bottle_rest
@@ -179,3 +182,75 @@ def test_form_to_params_no_json_parameter():
         return param * 2
 
     assert form_to_params_test() == 4
+
+
+# route parameter tests =======================================================
+def send_request(app, method, path, query="", body=b"", content_type=""):
+    """
+    Send one request through real Bottle routing and return the response body.
+    """
+    environ = {
+        "REQUEST_METHOD": method,
+        "PATH_INFO": path,
+        "QUERY_STRING": query,
+        "CONTENT_TYPE": content_type,
+        "CONTENT_LENGTH": str(len(body)),
+        "wsgi.input": BytesIO(body),
+    }
+    setup_testing_defaults(environ)
+
+    def start_response(status, headers, exc_info=None):
+        pass
+
+    return b"".join(app(environ, start_response)).decode("utf-8")
+
+
+@pytest.fixture
+def account_app(monkeypatch):
+    # the tests above replace the module level request with a mock
+    monkeypatch.setattr(bottle_rest, "request", bottle.request)
+
+    def build_app(decorator):
+        app = bottle.Bottle()
+
+        @app.route("/acct/<uid>", method=["GET", "POST"])
+        @decorator(return_json=False)
+        def account(uid, note=""):
+            return uid + note
+
+        return app
+
+    return build_app
+
+
+def test_form_to_params_keeps_route_parameter(account_app):
+    app = account_app(bottle_rest.form_to_params)
+    form = "application/x-www-form-urlencoded"
+
+    assert send_request(app, "POST", "/acct/alice") == "alice"
+    assert send_request(app, "POST", "/acct/alice", "", b"uid=victim", form) == "alice"
+
+
+def test_get_to_params_keeps_route_parameter(account_app):
+    app = account_app(bottle_rest.get_to_params)
+
+    assert send_request(app, "GET", "/acct/alice") == "alice"
+    assert send_request(app, "GET", "/acct/alice", "uid=victim") == "alice"
+
+
+def test_json_to_params_keeps_route_parameter(account_app):
+    app = account_app(bottle_rest.json_to_params)
+    body = b'{"uid": "victim"}'
+    json = "application/json"
+
+    assert send_request(app, "POST", "/acct/alice", "", body, json) == "alice"
+
+
+def test_other_fields_are_still_passed(account_app):
+    form = "application/x-www-form-urlencoded"
+
+    app = account_app(bottle_rest.form_to_params)
+    assert send_request(app, "POST", "/acct/alice", "", b"note=+ok", form) == "alice ok"
+
+    app = account_app(bottle_rest.get_to_params)
+    assert send_request(app, "GET", "/acct/alice", "note=+ok") == "alice ok"

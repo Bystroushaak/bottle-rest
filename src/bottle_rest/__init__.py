@@ -6,7 +6,6 @@ from bottle import request
 from bottle import response
 from bottle import HTTPError
 
-
 PRIMITIVE_TYPES = {bool, int, float, str}
 
 
@@ -128,10 +127,7 @@ def json_to_params(fn=None, return_json=True):
             if type(data) in [tuple, list]:
                 args = list(args) + data
             elif type(data) == dict:
-                # transport only items that are not already in kwargs
-                allowed_keys = set(data.keys()) - set(kwargs.keys())
-                for key in allowed_keys:
-                    kwargs[key] = data[key]
+                add_missing_parameters(kwargs, data)
             elif type(data) in PRIMITIVE_TYPES:
                 args = list(args)
                 args.append(data)
@@ -147,6 +143,22 @@ def json_to_params(fn=None, return_json=True):
         return json_to_params_decorator(fn)
 
     return json_to_params_decorator
+
+
+def add_missing_parameters(kwargs, data):
+    """
+    Add items from `data` to `kwargs`, but never replace a key that is already
+    there.
+
+    Bottle puts the parameters parsed from the route to `kwargs` first, so
+    a field of the same name sent in the request can't override them.
+
+    Args:
+        kwargs (dict): Parameters for the wrapped function, changed in place.
+        data (dict): Parameters parsed from the request.
+    """
+    for key in set(data.keys()) - set(kwargs.keys()):
+        kwargs[key] = data[key]
 
 
 def json_to_data(fn=None, return_json=True):
@@ -182,6 +194,10 @@ def form_to_params(fn=None, return_json=True):
     """
     Convert bottle forms request to parameters for the wrapped function.
 
+    The form fields are added to ``**kwargs`` in non-rewrite mode (no key in
+    ``**kwargs`` will be overwritten), so the parameters from the route can't
+    be replaced by the request.
+
     Args:
         return_json (bool, default True): Should the decorator automatically
                     convert returned value to JSON?
@@ -191,7 +207,7 @@ def form_to_params(fn=None, return_json=True):
         @handle_type_error
         @wraps(fn)
         def forms_to_params_wrapper(*args, **kwargs):
-            kwargs.update(dict(request.forms))
+            add_missing_parameters(kwargs, dict(request.forms))
 
             if not return_json:
                 return fn(*args, **kwargs)
@@ -213,6 +229,10 @@ def get_to_params(fn=None, return_json=True):
     Some of the JavaScript libraries don't work well with sending the
     JSON body via GET request, so you can use this.
 
+    The query parameters are added to ``**kwargs`` in non-rewrite mode (no key
+    in ``**kwargs`` will be overwritten), so the parameters from the route
+    can't be replaced by the request.
+
     Args:
         return_json (bool, default True): Should the decorator automatically
                     convert returned value to JSON?
@@ -222,7 +242,7 @@ def get_to_params(fn=None, return_json=True):
         @handle_type_error
         @wraps(fn)
         def forms_to_params_wrapper(*args, **kwargs):
-            kwargs.update(dict(request.query.decode()))
+            add_missing_parameters(kwargs, dict(request.query.decode()))
 
             if not return_json:
                 return fn(*args, **kwargs)

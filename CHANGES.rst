@@ -1,6 +1,10 @@
 Changelog
 =========
 
+0.6.1
+-----
+    - Security fix: a form field (`@form_to_params`) or a query parameter (`@get_to_params`) can no longer replace a parameter parsed from the route. Both now behave like `@json_to_params`. Reported by Nuryudi BREAKDOWN (`@bakayaroww <https://github.com/bakayaroww>`_).
+
 0.6.0
 -----
     - Added `@get_to_params`.

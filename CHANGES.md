@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.3
+
+- Dropped support for Python < 3.10.
+
 ## 0.6.2
 
 - Documentation moved from Sphinx / Read the Docs to `README.md`.

@@ -9,7 +9,7 @@ description = "Decorators to make REST easier in Bottle."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE.txt"]
-requires-python = ">=3.8"
+requires-python = ">=3.10"
 authors = [{ name = "Bystroushaak", email = "bystrousak@kitakitsune.org" }]
 classifiers = [
     "Framework :: Bottle",

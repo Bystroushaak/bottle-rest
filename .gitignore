@@ -2,3 +2,5 @@ src/bottle_rest.egg-info/*
 docs/_build/*
 dist/*
 *.pyc
+.venv/
+build/

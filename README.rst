@@ -24,3 +24,16 @@ Documentation
 Full module documentation and description can be found at Read the Docs:
 
 - http://bottle-rest.readthedocs.org/
+
+Development
+-----------
+
+The project uses `uv <https://docs.astral.sh/uv/>`_. To run the tests::
+
+    uv run pytest
+
+To build the package::
+
+    uv build
+
+The version is taken from the first heading in ``CHANGES.rst``.

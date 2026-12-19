@@ -6,7 +6,7 @@ build-backend = "hatchling.build"
 name = "bottle-rest"
 dynamic = ["version"]
 description = "Decorators to make REST easier in Bottle."
-readme = "README.rst"
+readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE.txt"]
 requires-python = ">=3.8"
@@ -22,24 +22,21 @@ dependencies = ["bottle"]
 
 [project.urls]
 Homepage = "https://github.com/Bystroushaak/bottle-rest"
-Documentation = "https://bottle-rest.readthedocs.org/"
-Changelog = "https://github.com/Bystroushaak/bottle-rest/blob/master/CHANGES.rst"
+Changelog = "https://github.com/Bystroushaak/bottle-rest/blob/master/CHANGES.md"
 
 [dependency-groups]
 dev = ["pytest"]
-docs = ["sphinx", "sphinxcontrib-napoleon>=0.7"]
 
 # The version is the first heading of the changelog, so there is one place to bump.
 [tool.hatch.version]
-path = "CHANGES.rst"
-pattern = '^(?P<version>\d+\.\d+\.\d+)\n-+$'
+path = "CHANGES.md"
+pattern = '^## (?P<version>\d+\.\d+\.\d+)$'
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bottle_rest"]
 
 [tool.hatch.build.targets.sdist]
-include = ["/src", "/unittests", "/docs", "/CHANGES.rst", "/README.rst", "/LICENSE.txt"]
-exclude = ["/docs/_build"]
+include = ["/src", "/unittests", "/CHANGES.md", "/README.md", "/LICENSE.txt"]
 
 [tool.pytest.ini_options]
 testpaths = ["unittests"]
